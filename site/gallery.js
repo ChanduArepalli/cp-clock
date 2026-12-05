@@ -1,5 +1,6 @@
 // Gallery page: every character with its picture, filterable by group.
 import { CHARACTERS, IMG, GROUPS } from './characters-data.js';
+import './developer.js';
 import { REPO } from './config.js';
 
 document.querySelectorAll('[data-repo-link]').forEach((a) => (a.href = `https://github.com/${REPO}`));

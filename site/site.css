@@ -179,3 +179,6 @@ html, body { overflow-x: hidden; }
   .gcard p { font-size: 0.8rem; }
   .gcard .btn { font-size: 0.78rem; padding: 7px 12px; }
 }
+
+.foot a { color: var(--ink); text-decoration: none; font-weight: 600; }
+.foot a:hover { text-decoration: underline; }

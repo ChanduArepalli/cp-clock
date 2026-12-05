@@ -1,5 +1,6 @@
 // CP Clock website: a live 3D preview using the app's own character engine.
 import { createCharacter } from '../src/engine/character.js';
+import './developer.js';
 import { REPO, GA_ID } from './config.js';
 
 // Google Analytics (only when an ID is set in config.js)
