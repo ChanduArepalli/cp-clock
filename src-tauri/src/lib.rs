@@ -18,6 +18,8 @@ struct AppState {
     mini_gap: Mutex<(f64, f64)>,
     /// Whether the pop-up is currently showing.
     mini_shown: Mutex<bool>,
+    /// Last "can the main clock be seen?" we told the main window (None = not told yet).
+    main_seen: Mutex<Option<bool>>,
 }
 
 #[tauri::command]
@@ -107,6 +109,39 @@ fn set_mini(app: &AppHandle, visible: bool) {
         } else {
             let _ = m.hide();
         }
+        // the pop-up only draws its 3D character while it is on screen
+        let _ = m.emit("render-visible", visible);
+    }
+}
+
+/// Can any part of the main clock be seen right now? Used to pause its 3D drawing
+/// (saves GPU and battery while only the pop-up is showing). Hidden or minimised
+/// on every system; on macOS also when another window or Space covers it completely.
+fn main_seen(main: &WebviewWindow) -> bool {
+    if !main.is_visible().unwrap_or(true) || main.is_minimized().unwrap_or(false) {
+        return false;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{NSWindow, NSWindowOcclusionState};
+        if let Ok(ptr) = main.ns_window() {
+            // SAFETY: live NSWindow; called from update_mini on the main thread.
+            let ns: &NSWindow = unsafe { &*(ptr as *const NSWindow) };
+            return ns.occlusionState().contains(NSWindowOcclusionState::Visible);
+        }
+    }
+    true
+}
+
+/// Tell the main window to pause or resume its 3D scene, only when it changes.
+fn update_main_render(app: &AppHandle) {
+    let Some(main) = app.get_webview_window("main") else { return };
+    let seen = main_seen(&main);
+    let state = app.state::<AppState>();
+    let mut last = state.main_seen.lock().unwrap();
+    if *last != Some(seen) {
+        *last = Some(seen);
+        let _ = main.emit("render-visible", seen);
     }
 }
 
@@ -178,6 +213,7 @@ fn wants_mini(app: &AppHandle) -> Option<bool> {
 
 /// Runs on the main thread a few times a second.
 fn update_mini(app: &AppHandle) {
+    update_main_render(app);
     let shown = *app.state::<AppState>().mini_shown.lock().unwrap();
     match wants_mini(app) {
         Some(true) if !shown => set_mini(app, true),
@@ -316,6 +352,7 @@ pub fn run() {
             popup: Mutex::new(true),
             mini_gap: Mutex::new((20.0, 90.0)),
             mini_shown: Mutex::new(false),
+            main_seen: Mutex::new(None),
         })
         .invoke_handler(tauri::generate_handler![
             get_state,

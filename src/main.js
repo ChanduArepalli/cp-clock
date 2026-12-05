@@ -522,3 +522,12 @@ if (!isMini) {
 window.cpClock = doctor;
 window.doctor = doctor;   // older name, kept for existing scripts
 window.cpClockApp = { setMode, startPause, reset };   // for testing from the dev tools
+
+// Pause the 3D scene while nobody can see this window: the app tells us when the main
+// clock is hidden, minimised or covered, and when the pop-up is shown or hidden.
+// The timer keeps exact time either way (it works from timestamps, not from drawing).
+if (isTauri) listen('render-visible', ({ payload }) => doctor.setPaused(!payload));
+// the mini window starts hidden, so it waits until it is shown
+if (isTauri && isMini) doctor.setPaused(true);
+// browsers (and the website preview) pause hidden tabs too
+document.addEventListener('visibilitychange', () => { if (!isTauri) doctor.setPaused(document.hidden); });

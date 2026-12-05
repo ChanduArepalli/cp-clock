@@ -287,7 +287,7 @@ function contactShadow() {
 
 const DEFAULT_VIEW = { pos: [0, 0.98, 4.3], look: [0, 0.82, 0], compactPos: [0, 1.0, 3.75], compactLook: [0, 0.9, 0] };
 
-export function createCharacter(container, { bubbleEl, compact = false, auto = true, model = 'dentist' } = {}) {
+export function createCharacter(container, { bubbleEl, compact = false, auto = true, model = 'dentist', maxFps = 0 } = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 
@@ -475,14 +475,29 @@ export function createCharacter(container, { bubbleEl, compact = false, auto = t
 
   setModel(model);
   const clock = new THREE.Clock();
-  renderer.setAnimationLoop(() => {
+  // frame-rate cap: the small pop-up draws at 30 fps, the main window at the screen's rate
+  const minFrameMs = 1000 / (maxFps || (compact ? 30 : 120)) - 1;
+  let lastFrame = 0;
+  const loop = (now) => {
+    if (now - lastFrame < minFrameMs) return;
+    lastFrame = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     state.t += dt;
     if (state.t >= state.dur) nextMove();
     apply(dt);
     gltf?.mixer.update(dt);
     renderer.render(scene, camera);
-  });
+  };
+  let paused = false;
+  // stop drawing completely while nobody can see this window (no GPU use at all)
+  const setPaused = (p) => {
+    p = !!p;
+    if (p === paused) return;
+    paused = p;
+    if (p) renderer.setAnimationLoop(null);
+    else { clock.getDelta(); renderer.setAnimationLoop(loop); }
+  };
+  renderer.setAnimationLoop(loop);
 
   return {
     play,
@@ -491,5 +506,7 @@ export function createCharacter(container, { bubbleEl, compact = false, auto = t
     setMotion(m) { if (doc && 'motion' in doc) doc.motion = m; },
     get model() { return modelName; },
     get current() { return state.name; },
+    setPaused,
+    get paused() { return paused; },
   };
 }
