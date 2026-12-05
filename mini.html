@@ -12,10 +12,22 @@
       <div id="bubble" aria-hidden="true"></div>
     </div>
 
-    <div id="panel" data-tauri-drag-region title="Click: start or pause · Double-click: open">
+    <div id="panel" data-tauri-drag-region title="Drag to move · Double-click: open CP Clock">
+      <button id="mini-open" class="mc" title="Open CP Clock" aria-label="Open CP Clock">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6h-2V7.4l-6.3 6.3-1.4-1.4L16.6 6H14zM5 6h6v2H6v10h10v-5h2v7H4V6z"/></svg>
+        </button>
       <div id="sub" data-tauri-drag-region></div>
-      <div id="display" class="digits"></div>
+      <div id="display" class="digits" data-tauri-drag-region></div>
       <div id="progress"><span></span></div>
+      <div class="mini-ctrl">
+        <button id="mini-play" class="mc run-only" title="Start / pause (Space)" aria-label="Start or pause">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+        <button id="mini-reset" class="mc run-only" title="Reset" aria-label="Reset">
+          <svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z"/></svg>
+        </button>
+      </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

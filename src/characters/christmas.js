@@ -289,16 +289,18 @@ export function buildChristmas() {
     const goal = j.santaGoal || HOME;
     const dx = goal.x - santa.position.x, dz = goal.z - santa.position.z;
     const dist = Math.hypot(dx, dz);
-    const step = Math.min(dist, 0.012);
+    const dt = Math.min(0.1, Math.max(0, time - (j.lastT ?? time)));
+    j.lastT = time;
+    const step = Math.min(dist, 0.6 * dt);              // walking speed in units per second (frame-rate independent)
     if (dist > 0.004) {
       santa.position.x += (dx / dist) * step;
       santa.position.z += (dz / dist) * step;
       const face = Math.atan2(dx, dz);
-      santa.rotation.y += (Math.atan2(Math.sin(face - santa.rotation.y), Math.cos(face - santa.rotation.y))) * 0.15;
+      santa.rotation.y += (Math.atan2(Math.sin(face - santa.rotation.y), Math.cos(face - santa.rotation.y))) * Math.min(1, dt * 9);
       sant.body.rotation.z = Math.sin(time * 12) * 0.08;          // waddle
       sant.body.position.y = Math.abs(Math.sin(time * 12)) * 0.015;
     } else {
-      santa.rotation.y += (Math.atan2(Math.sin(goal.ry - santa.rotation.y), Math.cos(goal.ry - santa.rotation.y))) * 0.08;
+      santa.rotation.y += (Math.atan2(Math.sin(goal.ry - santa.rotation.y), Math.cos(goal.ry - santa.rotation.y))) * Math.min(1, dt * 5);
       sant.body.rotation.z *= 0.8;
     }
     j.santaWalking = dist > 0.004;

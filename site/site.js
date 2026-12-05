@@ -32,7 +32,11 @@ document.querySelectorAll('[data-download]').forEach((a) => (a.href = `${repoUrl
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
   .then((r) => (r.ok ? r.json() : null))
   .then((rel) => {
-    if (!rel?.assets) return;
+    // no published release yet: send people to the releases list instead of an empty "latest" page
+    if (!rel?.assets?.length) {
+      document.querySelectorAll('[data-download]').forEach((a) => (a.href = `${repoUrl}/releases`));
+      return;
+    }
     const find = (re) => rel.assets.find((x) => re.test(x.name));
     const files = {
       win: find(/x64-setup\.exe$/i) || find(/x64.*\.msi$/i),

@@ -294,6 +294,10 @@ function clockNow(set, when = new Date()) {
 }
 
 // ---------------- render loop ----------------
+// change a label only when the text is different: rewriting it 20 times a
+// second made macOS drop clicks on the button underneath the pointer
+function setLabel(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+
 function render(animate = true) {
   const b = document.body;
   b.classList.toggle('mode-clock', state.mode === 'clock');
@@ -301,14 +305,14 @@ function render(animate = true) {
   b.classList.toggle('mode-stopwatch', state.mode === 'stopwatch');
   b.classList.toggle('running', state.running);
   document.querySelectorAll('.tabs button').forEach((t) => t.classList.toggle('active', t.dataset.mode === state.mode));
-  const startBtn = $('#btn-start');
+  const startBtn = $('#btn-start .lbl');
 
   if (state.mode === 'clock') {
     const c = clockNow(state.settings);
     const segs = [{ text: `${pad(c.h)}:${c.mm}` }];
     if (state.settings.seconds) segs.push({ text: `:${c.ss}`, small: true });
     renderDigits(segs, animate);
-    sub.textContent = [c.date, c.ampm, c.place].filter(Boolean).join(' · ');
+    setLabel(sub, [c.date, c.ampm, c.place].filter(Boolean).join(' · '));
     b.classList.remove('done', 'idle');
     lastVisualDone = false;
     return;
@@ -317,10 +321,10 @@ function render(animate = true) {
   const el = elapsedNow();
   if (state.mode === 'stopwatch') {
     renderDigits(hms(el, { cs: true }), animate);
-    sub.textContent = state.running ? 'Stopwatch running' : el ? 'Paused' : 'Stopwatch';
+    setLabel(sub, state.running ? 'Stopwatch running' : el ? 'Paused' : 'Stopwatch');
     b.classList.remove('done');
     b.classList.toggle('idle', !state.running && el === 0);
-    if (startBtn) startBtn.textContent = state.running ? 'Pause' : el ? 'Resume' : 'Start';
+    setLabel(startBtn, state.running ? 'Pause' : el ? 'Resume' : 'Start');
     lastVisualDone = false;
     return;
   }
@@ -336,10 +340,10 @@ function render(animate = true) {
   lastVisualDone = visualDone;
   renderDigits(hms(remaining, { ceil: true }), animate);
   bar.style.width = `${Math.min(100, (el / state.duration) * 100)}%`;
-  sub.textContent = visualDone ? "Time's up!" : state.running ? 'Timer running' : el ? 'Paused' : `Timer · ${Math.round(state.duration / 60000)} min`;
+  setLabel(sub, visualDone ? "Time's up!" : state.running ? 'Timer running' : el ? 'Paused' : `Timer · ${Math.round(state.duration / 60000)} min`);
   b.classList.toggle('done', visualDone);
   b.classList.toggle('idle', !state.running && el === 0 && !visualDone);
-  if (startBtn) startBtn.textContent = state.running ? 'Pause' : visualDone ? 'Restart' : el ? 'Resume' : 'Start';
+  setLabel(startBtn, state.running ? 'Pause' : visualDone ? 'Restart' : el ? 'Resume' : 'Start');
 }
 
 setInterval(() => render(true), 50);
@@ -503,18 +507,18 @@ if (!isMini) {
     else if (e.key === '3') setMode('stopwatch');
   });
 } else {
-  // mini: click = start/pause, double-click = open the main window
-  let clickTimer;
-  $('#panel').addEventListener('click', () => {
-    clearTimeout(clickTimer);
-    clickTimer = setTimeout(startPause, 240);
-  });
-  document.addEventListener('dblclick', () => {
-    clearTimeout(clickTimer);
-    if (isTauri) invoke('show_main');
-  });
+  // mini: real buttons for play/pause, reset and open (instant, no double-click guessing)
+  const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  $('#mini-play').onclick = stop(() => { unlockAudio(); startPause(); });
+  $('#mini-reset').onclick = stop(reset);
+  $('#mini-open').onclick = stop(() => isTauri && invoke('show_main'));
+  ['#mini-play', '#mini-reset', '#mini-open'].forEach((id) => $(id).addEventListener('dblclick', (e) => e.stopPropagation()));
+  // double-click anywhere else still opens the main window
+  document.addEventListener('dblclick', () => isTauri && invoke('show_main'));
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); startPause(); } });
 }
 
 // expose for quick testing in the dev tools
 window.cpClock = doctor;
 window.doctor = doctor;   // older name, kept for existing scripts
+window.cpClockApp = { setMode, startPause, reset };   // for testing from the dev tools

@@ -80,6 +80,6 @@ jobs:
             **Windows** (most PCs): `_x64-setup.exe` · Snapdragon / ARM laptops: `_arm64-setup.exe`
             **Mac** (Apple Silicon and Intel): `_universal.dmg`
             **Linux**: `.AppImage` (any distro), `.deb` (Ubuntu/Debian) or `.rpm` (Fedora/openSUSE). `amd64`/`x86_64` for most PCs, `aarch64`/`arm64` for ARM boards like Raspberry Pi 5.
-          releaseDraft: true
+          releaseDraft: false      # publish straight away, so "latest" is always the newest version
           prerelease: false
           args: ${{ matrix.args }}

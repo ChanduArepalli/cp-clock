@@ -25,14 +25,15 @@
         "decorations": false,
         "shadow": false,
         "alwaysOnTop": false,
-        "backgroundThrottling": "disabled"
+        "backgroundThrottling": "disabled",
+        "acceptFirstMouse": true
       },
       {
         "label": "mini",
         "title": "CP Clock mini",
         "url": "mini.html",
         "width": 220,
-        "height": 270,
+        "height": 300,
         "resizable": false,
         "maximizable": false,
         "minimizable": false,
@@ -65,7 +66,9 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "nsis": { "installMode": "currentUser" }
+      "nsis": {
+        "installMode": "currentUser"
+      }
     },
     "macOS": {
       "minimumSystemVersion": "12.0"

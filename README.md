@@ -120,7 +120,7 @@ You don't need a Windows PC or a Linux machine: GitHub builds all the installers
 
       (Use the exact `…netlify.app` name Netlify shows for your site. If your DNS is behind Cloudflare, set the record to **DNS only** (grey cloud) so Netlify can issue the certificate.)
    3. Back in Netlify, wait for the domain to show as verified, then under *HTTPS* press **Verify DNS configuration**. Netlify issues a free Let's Encrypt certificate automatically, usually within minutes. Make `cp-clock.chanduarepalli.com` the **primary domain**, and the `netlify.app` address will redirect to it.
-4. **Installers**: push a tag such as `git tag v0.1.0 && git push origin v0.1.0` (or run *Actions → Build installers → Run workflow*). About ten minutes later a **draft** release appears with the `.exe`, `.msi`, `.dmg`, `.AppImage`, `.deb` and `.rpm` files. Open it and press **Publish**; the website's download buttons then point straight at those files.
+4. **Installers**: push a tag such as `git tag v0.1.0 && git push origin v0.1.0` (or run *Actions → Build installers → Run workflow*). About ten to twenty minutes later the release is published with the `.exe`, `.msi`, `.dmg`, `.AppImage`, `.deb` and `.rpm` files, and the website's download buttons point straight at the newest one.
 
 ## Website analytics (optional)
 
