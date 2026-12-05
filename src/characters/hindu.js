@@ -7,13 +7,13 @@ import { M, buildLotus, buildDiya, VENKATESHA_ACTIONS } from './venkatesha.js';
 const DEVANAGARI = '"Kohinoor Devanagari","Devanagari Sangam MN","Devanagari MT","Nirmala UI","Mangal","Noto Serif Devanagari","Noto Sans Devanagari","Lohit Devanagari",serif';
 
 // draw a glyph in gold on a transparent canvas
-function glyphCanvas(text, px = 360) {
+function glyphCanvas(text, px = 360, family = DEVANAGARI, wide = 1) {
   const c = document.createElement('canvas');
-  c.width = c.height = 512;
+  c.width = 512 * wide; c.height = 512;
   const x = c.getContext('2d');
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.font = `700 ${px}px ${DEVANAGARI}`;
+  x.font = `700 ${px}px ${family}`;
   // centre the ink, not the text box
   const m = x.measureText(text);
   const cy = 256 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
@@ -25,19 +25,19 @@ function glyphCanvas(text, px = 360) {
   x.lineJoin = 'round';
   x.lineWidth = 14;
   x.strokeStyle = '#9a5d06';
-  x.strokeText(text, 256, cy);
+  x.strokeText(text, c.width / 2, cy);
   x.fillStyle = g;
-  x.fillText(text, 256, cy);
+  x.fillText(text, c.width / 2, cy);
   return c;
 }
 
 // a thick 3D gold cut-out of a glyph: front and back faces with a solid edge between
-function buildGlyph(text, size = 0.62, depth = 0.07) {
+export function buildGlyph(text, size = 0.62, depth = 0.07, { px = 360, family = DEVANAGARI, wide = 1 } = {}) {
   const g = new THREE.Group();
-  const tex = new THREE.CanvasTexture(glyphCanvas(text));
+  const tex = new THREE.CanvasTexture(glyphCanvas(text, px, family, wide));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  const plane = new THREE.PlaneGeometry(size, size);
+  const plane = new THREE.PlaneGeometry(size * wide, size);
   const face = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.4, metalness: 0.55, roughness: 0.3, emissive: 0x3a2400, emissiveIntensity: 0.35 });
   const front = new THREE.Mesh(plane, face);
   front.position.z = depth / 2;

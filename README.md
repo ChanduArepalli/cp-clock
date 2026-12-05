@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="120" alt="CP Clock logo"></p>
+
 # CP Clock
 
 A small, open-source desktop clock, timer and stopwatch with an animated 3D character standing on top.
@@ -19,6 +21,7 @@ Built with [Tauri 2](https://tauri.app) and [Three.js](https://threejs.org) for 
 - **Clock, timer and stopwatch** in a dark frosted-glass panel, with rolling digit animations
 - **Animated 3D characters** that move on their own, react when you switch tabs, and celebrate when the timer ends
 - **Your own picture**: upload any PNG and it becomes a 3D piece: the same picture on the front and back, joined by a solid edge coloured from the picture (rotate, sway or still)
+- **Your own 3D model**: upload any glTF/GLB model (from Blender, Mixamo, Sketchfab, Ready Player Me…). It is scaled to fit and stood on the clock, and its own animations play: clips named idle, walk, wave or dance are used at the right moments
 - **Teams-style pop-up**: a small widget appears only when you can't see the main clock (minimised, hidden, covered by other windows or on another screen). It floats above every app, on every desktop/Space and over full-screen apps, and follows you to the monitor you are using
 - **Settings**: character, 12 h / 24 h / auto clock, pop-up on/off, window size (Small / Normal / Large), seconds on/off, five date formats, and a country picker that shows the time in that country
 - **Tray / menu-bar icon**: open, turn the pop-up on or off, keep the main clock on top, quit
@@ -31,6 +34,9 @@ Built with [Tauri 2](https://tauri.app) and [Three.js](https://threejs.org) for 
 | <img src="docs/screenshots/character-dentist.jpg" width="110"> | **Dentist · Green Scrubs** (default) | Tooth-print surgical cap, glasses, headlight, mask, gloves. Thinks, walks, checks your teeth with a dental mirror, brushes a giant smiling tooth; floss dance when the timer ends |
 | <img src="docs/screenshots/character-doctor.jpg" width="110"> | **Doctor · White Coat** | Stethoscope and head mirror. Listens with the stethoscope, wipes the screen; dances when the timer ends |
 | <img src="docs/screenshots/character-clinic.jpg" width="110"> | **Dental Clinic + Patient** | A patient with toothache in a dental chair. Ouch → open wide → drill → tooth pulled → all better; both cheer when the timer ends |
+| <img src="docs/screenshots/character-dalmatian.jpg" width="110"> | **Dog · Dalmatian** | A spotty Dalmatian on its rug with a bed, bowl and tennis ball. Wags, sits, offers a paw when you switch tabs, fetches the ball, naps; zoomies when the timer ends. No speech bubbles |
+| <img src="docs/screenshots/character-retriever.jpg" width="110"> | **Dog · Golden Retriever** | Same tricks as the Dalmatian, with a feathery golden coat and tail |
+| <img src="docs/screenshots/character-cat.jpg" width="110"> | **Cat · Ginger Tabby** | A striped ginger cat. Grooms its paw, stretches, bats a ball of yarn, curls up to nap, slow-blinks at you; chases the yarn when the timer ends |
 | <img src="docs/screenshots/character-deer.jpg" width="110"> | **Baby Deer · Garden** | A young male deer with real deer proportions on a floating garden. Walks, grazes, sniffs flowers, watches a butterfly, leaps for joy. No speech bubbles |
 | <img src="docs/screenshots/character-civil.jpg" width="110"> | **Civil Engineer · Site** | Hard hat and hi-vis vest on a site corner. Looks through a survey instrument, reads blueprints, measures with a tape; throws the hat up when the timer ends |
 | <img src="docs/screenshots/character-software.jpg" width="110"> | **Software Engineer · Desk** | Seated at a desk with a live code monitor. Types, debugs, sips coffee, talks to a rubber duck, stretches; deploys when the timer ends |
@@ -41,7 +47,10 @@ Built with [Tauri 2](https://tauri.app) and [Three.js](https://threejs.org) for 
 | <img src="docs/screenshots/character-hindu.jpg" width="110"> | **Hindu · Om** | A golden Om inside a turning ring of beads above a lotus, with diyas, marigold and jasmine petals, and an aarti circling it. No speech bubbles |
 | <img src="docs/screenshots/character-buddhist.jpg" width="110"> | **Buddhist · Dharma Wheel** | A golden eight-spoked Dharma wheel on a lotus that turns slowly, incense smoke and falling Bodhi leaves; a full "turning of the wheel" with a soft glow. No speech bubbles |
 | <img src="docs/screenshots/character-venkatesha.jpg" width="110"> | **Om Namo Venkatesaya** | Sudarshana Chakra (spinning), Namam and Shankha on a lotus, with diyas and falling petals. An aarti circles it as part of the animation |
+| <img src="docs/screenshots/character-christmas.jpg" width="110"> | **Christmas Tree** | A decorated tree on a snowy mound with a glowing star, baubles, twinkling string lights, presents, Santa with his sack, a snowman and falling snow. Santa waves and laughs "Ho ho ho"; when the timer ends the lights flash in rainbow colours and the presents hop |
+| <img src="docs/screenshots/character-newyear.jpg" width="110"> | **New Year · Fireworks** | The coming year in gold (it updates itself; in December it shows next year) with fireworks, confetti, party lights and two champagne glasses that clink. Big fireworks finale when the timer ends |
 | <img src="docs/screenshots/character-image.jpg" width="110"> | **My Image (PNG)** | Upload any PNG / JPG / WebP (transparent PNGs look best). The same picture shows on the front and back, joined by a solid edge in the picture's own colours, with a light sweep. Motion: Rotate, Sway or Still. The picture stays on your computer |
+| | **My 3D Model (GLB)** | Upload a `.glb` (or a `.gltf` with everything embedded, up to 80 MB; Draco and Meshopt compression supported). It is scaled to fit, centred and stood on the floor. If the file has animations, clips whose names contain *idle*, *walk*, *wave*/*greet* and *dance*/*jump*/*cheer* play at those moments (otherwise the first clip loops). Models without animation rotate, sway or stay still. The file stays on your computer. Only use models whose licence lets you use them |
 
 More characters are planned in [`MODELS-CHECKLIST.md`](MODELS-CHECKLIST.md).
 
@@ -126,11 +135,12 @@ src/styles.css               glass panel, digits, settings, layout
 src/engine/character.js      3D stage, lights, move system, model switching
 src/engine/icons.js          SVG icons for the speech bubbles
 src/characters/              one file per character
-  dentist.js  doctor.js  clinic.js  deer.js  civil.js  software.js
+  dentist.js  doctor.js  clinic.js  pets.js  deer.js  civil.js  software.js
   mechanical.js  ai.js  christian.js  muslim.js  hindu.js  buddhist.js
-  venkatesha.js  image.js
+  venkatesha.js  christmas.js  newyear.js  image.js  model3d.js
   scenery.js                 shared petals and lamp flicker
 src-tauri/                   the desktop app: windows, tray, pop-up rules, settings sync
+public/draco/                Draco decoder for compressed 3D models (works offline)
 site/                        the website (index.html, site.js, site.css, config.js)
 netlify.toml                 Netlify build settings for the website
 github/workflows/            build.yml (installers for every platform) and pages.yml (optional GitHub Pages); setup copies them into .github/

@@ -322,9 +322,23 @@ body.settings-open #stage { height: 166px; }
 
 .image-only { display: none !important; }
 body.char-image .image-only { display: flex !important; }
+.model-only { display: none !important; }
+body.char-model .model-only, body.char-model .motion-row { display: flex !important; }
+body.char-model.settings-open #stage { height: 112px; }
 .small-btn {
   font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), rgba(167, 139, 250, 0.45));
 }
 body.char-image.settings-open #stage { height: 112px; }
+
+/* drag-to-resize grip (bottom-right of the clock panel) */
+#resize-grip {
+  position: absolute; right: 8px; bottom: 8px; width: 16px; height: 16px; z-index: 5;
+  cursor: ew-resize; opacity: 0; transition: opacity 0.2s;
+  background:
+    linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.55) 58%, transparent 58%,
+      transparent 70%, rgba(255,255,255,0.55) 70%, rgba(255,255,255,0.55) 78%, transparent 78%);
+}
+#panel:hover #resize-grip, body.resizing #resize-grip { opacity: 1; }
+body.mini #resize-grip { display: none; }

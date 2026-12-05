@@ -24,17 +24,39 @@ const doctor = createCharacter($('#scene'), {
 // ---------------- shared state ----------------
 const SETTINGS_KEY = 'cp-clock-settings';
 const OLD_SETTINGS_KEY = 'doctor-clock-settings';   // from before the rename
-const DEFAULT_SETTINGS = { character: 'dentist', hour: 'auto', seconds: true, date: 'long', tz: 'auto', motion: 'rotate', imageRev: 0, popup: true, size: 1 };
+const DEFAULT_SETTINGS = { character: 'dentist', hour: 'auto', seconds: true, date: 'long', tz: 'auto', motion: 'rotate', imageRev: 0, modelRev: 0, popup: true, size: 1 };
 const IMAGE_KEY = 'cp-clock-image';
 const loadImage = () => { try { return localStorage.getItem(IMAGE_KEY) || localStorage.getItem('doctor-clock-image') || ''; } catch { return ''; } };
-// rebuild the 3D character only when the choice (or the uploaded picture) changes
+// uploaded 3D models can be many MB, so they live in IndexedDB (shared by both windows)
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open('cp-clock', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('files');
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function saveFile(key, data) {
+  const db = await idb();
+  await new Promise((res, rej) => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').put(data, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
+}
+async function loadFile(key) {
+  try {
+    const db = await idb();
+    return await new Promise((res) => { const q = db.transaction('files').objectStore('files').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+  } catch { return null; }
+}
+
+// rebuild the 3D character only when the choice (or the uploaded picture/model) changes
 let modelKey = '';
 function syncModel() {
   const st = state.settings;
-  const key = st.character === 'image' ? `image:${st.imageRev}` : st.character;
+  const key = st.character === 'image' ? `image:${st.imageRev}` : st.character === 'model3d' ? `model3d:${st.modelRev}` : st.character;
   if (key !== modelKey) {
     modelKey = key;
-    doctor.setModel(st.character, { image: loadImage(), motion: st.motion });
+    if (st.character === 'model3d') {
+      loadFile('model').then((data) => { if (modelKey === key) doctor.setModel('model3d', { modelData: data, motion: st.motion }); });
+    } else {
+      doctor.setModel(st.character, { image: loadImage(), motion: st.motion });
+    }
   }
   doctor.setMotion(st.motion);
 }
@@ -354,10 +376,11 @@ if (!isMini) {
     document.querySelectorAll('#set-hour button').forEach((b) => b.classList.toggle('on', b.dataset.v === st.hour));
     document.querySelectorAll('#set-seconds button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'on') === !!st.seconds));
     document.querySelectorAll('#set-popup button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'on') === (st.popup !== false)));
-    document.querySelectorAll('#set-size button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +st.size));
+    document.querySelectorAll('#set-size button').forEach((b) => b.classList.toggle('on', Math.abs(+b.dataset.v - +st.size) < 0.01));
     dateSel.value = st.date;
     $('#set-model').value = st.character;
     document.body.classList.toggle('char-image', st.character === 'image');
+    document.body.classList.toggle('char-model', st.character === 'model3d');
     document.querySelectorAll('#set-motion button').forEach((b) => b.classList.toggle('on', b.dataset.v === st.motion));
     tzSel.value = st.tz;
   }
@@ -379,6 +402,41 @@ if (!isMini) {
     saveSetting({ size });
     applySize(size);
   }));
+  // any size between 60 % and 160 %: drag the grip, or Ctrl/Cmd + / − / 0
+  const clampSize = (v) => Math.round(Math.min(1.6, Math.max(0.6, v)) * 100) / 100;
+  let pendingSize = null;
+  const setSizeLive = (v) => {
+    if (pendingSize === null) requestAnimationFrame(() => { applySize(pendingSize); pendingSize = null; });
+    pendingSize = v;
+  };
+  const grip = $('#resize-grip');
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    grip.setPointerCapture(e.pointerId);
+    document.body.classList.add('resizing');
+    const start = +state.settings.size || 1, x0 = e.screenX;
+    let now = start;
+    const move = (ev) => { now = clampSize(start * (1 + (ev.screenX - x0) / 340)); setSizeLive(now); };
+    const up = () => {
+      grip.removeEventListener('pointermove', move);
+      document.body.classList.remove('resizing');
+      saveSetting({ size: now });
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up, { once: true });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const cur = +state.settings.size || 1;
+    let next = null;
+    if (e.key === '=' || e.key === '+') next = clampSize(cur + 0.1);
+    else if (e.key === '-') next = clampSize(cur - 0.1);
+    else if (e.key === '0') next = 1;
+    if (next === null) return;
+    e.preventDefault();
+    saveSetting({ size: next });
+    applySize(next);
+  });
   // apply the saved pop-up and size choices when the app starts
   if (isTauri) {
     invoke('set_popup', { on: state.settings.popup !== false });
@@ -408,6 +466,26 @@ if (!isMini) {
     };
     img.src = URL.createObjectURL(file);
     e.target.value = '';
+  };
+  // upload a 3D model (.glb, or .gltf with everything embedded); kept on this computer
+  $('#btn-model').onclick = () => $('#file-model').click();
+  $('#file-model').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 80 * 1024 * 1024) { alert('That model is larger than 80 MB. Please try a smaller one.'); return; }
+    const data = await file.arrayBuffer();
+    const head = new TextDecoder().decode(new Uint8Array(data, 0, Math.min(4, data.byteLength)));
+    if (head !== 'glTF') {
+      // a .gltf text file: it must carry its buffers and textures inside it
+      try {
+        const json = JSON.parse(new TextDecoder().decode(data));
+        const external = [...(json.buffers || []), ...(json.images || [])].some((b) => b.uri && !b.uri.startsWith('data:'));
+        if (external) { alert('This .gltf uses separate files. Please export it as a single .glb file and upload that.'); return; }
+      } catch { alert('That file is not a glTF model. Please upload a .glb file.'); return; }
+    }
+    try { await saveFile('model', data); } catch { alert('Could not save that model. Please try again.'); return; }
+    saveSetting({ character: 'model3d', modelRev: Date.now() });
   };
   tzSel.onchange = () => saveSetting({ tz: tzSel.value });
   $('#btn-settings').onclick = () => { syncSettingsUI(); document.body.classList.add('settings-open'); };

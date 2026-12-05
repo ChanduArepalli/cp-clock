@@ -13,6 +13,7 @@
     </div>
 
     <div id="panel" data-tauri-drag-region>
+      <div id="resize-grip" title="Drag left or right to resize (or Ctrl/Cmd + and −)"></div>
       <div class="window-buttons">
         <button id="btn-min" title="Minimise">&#8211;</button>
         <button id="btn-close" title="Hide to tray">&#215;</button>
@@ -55,6 +56,9 @@
             <option value="dentist">Dentist · Green Scrubs</option>
             <option value="doctor">Doctor · White Coat</option>
             <option value="clinic">Dental Clinic + Patient</option>
+            <option value="dalmatian">Dog · Dalmatian</option>
+            <option value="retriever">Dog · Golden Retriever</option>
+            <option value="cat">Cat · Ginger Tabby</option>
             <option value="deer">Baby Deer · Garden</option>
             <option value="civil">Civil Engineer · Site</option>
             <option value="software">Software Engineer · Desk</option>
@@ -65,7 +69,10 @@
             <option value="buddhist">Buddhist · Dharma Wheel</option>
             <option value="christian">Christian · Cross &amp; Dove</option>
             <option value="muslim">Muslim · Crescent &amp; Mosque</option>
+            <option value="christmas">Christmas Tree</option>
+            <option value="newyear">New Year · Fireworks</option>
             <option value="image">My Image (PNG)</option>
+            <option value="model3d">My 3D Model (GLB)</option>
           </select>
         </div>
         <div class="set-row image-only">
@@ -73,7 +80,12 @@
           <button id="btn-upload" class="small-btn">Upload PNG…</button>
           <input id="file-image" type="file" accept="image/png,image/jpeg,image/webp" hidden />
         </div>
-        <div class="set-row image-only">
+        <div class="set-row model-only">
+          <span>Model</span>
+          <button id="btn-model" class="small-btn" title=".glb, or .gltf with everything embedded">Upload 3D model…</button>
+          <input id="file-model" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden />
+        </div>
+        <div class="set-row image-only motion-row">
           <span>Motion</span>
           <div class="seg" id="set-motion">
             <button data-v="rotate">Rotate</button>

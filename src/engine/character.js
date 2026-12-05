@@ -23,10 +23,15 @@ import { buildChristian } from '../characters/christian.js';
 import { buildHindu } from '../characters/hindu.js';
 import { buildBuddhist } from '../characters/buddhist.js';
 import { buildMuslim } from '../characters/muslim.js';
+import { buildModel3D } from '../characters/model3d.js';
+import { buildChristmas } from '../characters/christmas.js';
+import { buildNewYear } from '../characters/newyear.js';
+import { buildPet } from '../characters/pets.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ICONS } from './icons.js';
 
-export const MODELS = { dentist: buildDentist, doctor: buildDoctor, clinic: buildClinic, deer: buildDeerGarden, venkatesha: buildVenkatesha, image: buildImageModel, civil: buildCivilEngineer, software: buildSoftwareEngineer, mechanical: buildMechanicalEngineer, ai: buildAIAssistant, christian: buildChristian, hindu: buildHindu, buddhist: buildBuddhist, muslim: buildMuslim,
+export const MODELS = { dentist: buildDentist, doctor: buildDoctor, clinic: buildClinic, deer: buildDeerGarden, venkatesha: buildVenkatesha, image: buildImageModel, civil: buildCivilEngineer, software: buildSoftwareEngineer, mechanical: buildMechanicalEngineer, ai: buildAIAssistant, christian: buildChristian, hindu: buildHindu, buddhist: buildBuddhist, muslim: buildMuslim, model3d: buildModel3D, christmas: buildChristmas, newyear: buildNewYear,
+  dalmatian: (o) => buildPet({ ...o, kind: 'dalmatian' }), retriever: (o) => buildPet({ ...o, kind: 'retriever' }), cat: (o) => buildPet({ ...o, kind: 'cat' }),
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -399,6 +404,7 @@ export function createCharacter(container, { bubbleEl, compact = false, auto = t
     state.bubble2 = false;
     if (doc.pulledTooth) doc.pulledTooth.visible = false;
     playClip(state.name);
+    doc.onPlay?.(state.name);           // characters with their own animation clips (My 3D Model)
   }
 
   function nextMove() {
