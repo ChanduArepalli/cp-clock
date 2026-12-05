@@ -93,7 +93,8 @@ CHARACTERS.forEach(([id, name]) => {
   const c = document.createElement('button');
   c.dataset.id = id;
   c.setAttribute('role', 'tab');
-  c.textContent = name.split(' · ')[0].replace('Om Namo Venkatesaya', 'Venkatesaya').replace('My Image (PNG)', 'My Image').replace('My 3D Model (GLB)', '3D Model').replace('Christmas Tree', 'Christmas').replace('New Year · Fireworks', 'New Year').replace('Dental Clinic + Patient', 'Clinic').replace('Dog · Golden Retriever', 'Retriever').replace('Dog · Dalmatian', 'Dalmatian').replace('Cat · Ginger Tabby', 'Cat');
+  const SHORT = { venkatesha: 'Venkatesaya', image: 'My Image', model3d: '3D Model', christmas: 'Christmas', newyear: 'New Year', clinic: 'Clinic', dalmatian: 'Dalmatian', retriever: 'Retriever', cat: 'Cat' };
+  c.textContent = SHORT[id] || name.split(' · ')[0];
   c.title = name;
   c.onclick = () => pick(id);
   picker.appendChild(c);

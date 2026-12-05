@@ -57,7 +57,22 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 56px 0 40px; }
-.eyebrow { color: var(--accent); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
+/* Windows / macOS / Linux badges: soft tinted backgrounds so each stands out */
+.os-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.os {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 10px; border-radius: 999px;
+  font-size: 0.86rem; font-weight: 650; text-decoration: none; letter-spacing: 0.01em;
+  border: 1px solid; transition: transform 0.15s, background 0.2s;
+}
+.os svg { width: 16px; height: 16px; fill: currentColor; }
+.os:hover { transform: translateY(-1px); }
+.os-win { color: #7dd3fc; background: rgba(14, 165, 233, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+.os-win:hover { background: rgba(14, 165, 233, 0.24); }
+.os-mac { color: #e2e8f0; background: rgba(226, 232, 240, 0.1); border-color: rgba(226, 232, 240, 0.3); }
+.os-mac:hover { background: rgba(226, 232, 240, 0.18); }
+.os-linux { color: #fcd34d; background: rgba(245, 158, 11, 0.13); border-color: rgba(251, 191, 36, 0.35); }
+.os-linux:hover { background: rgba(245, 158, 11, 0.22); }
 .lead { color: var(--ink-dim); font-size: 1.08rem; max-width: 34em; }
 .small { color: var(--ink-dim); font-size: 0.86rem; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 12px; }
