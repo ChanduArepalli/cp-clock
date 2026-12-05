@@ -121,3 +121,23 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 .dl-card .alt { font-size: 0.82rem; color: var(--accent); text-decoration: none; }
 .dl-card .alt:hover { text-decoration: underline; }
 .alt-row { display: flex; gap: 14px; margin-top: 4px; }
+
+/* character picker under the live preview */
+.picker {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  margin: 14px auto 0; max-width: 460px;
+}
+.picker button {
+  font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink-dim); cursor: pointer;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05);
+  transition: background 0.2s, color 0.2s;
+}
+.picker button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.12); }
+.picker button.on { color: #fff; border-color: rgba(56, 189, 248, 0.8); background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), rgba(167, 139, 250, 0.45)); }
+@media (max-width: 860px) {
+  .picker { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 2px 2px 6px; scrollbar-width: none; }
+  .picker::-webkit-scrollbar { display: none; }
+  .picker button { flex: none; }
+}
+.hero > *, .preview { min-width: 0; }   /* keep the chip row from widening the page on phones */
+html, body { overflow-x: hidden; }

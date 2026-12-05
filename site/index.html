@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CP Clock</title>
     <meta name="description" content="A free, open-source desktop clock, timer and stopwatch with an animated 3D character on top. For Windows, macOS and Linux." />
+    <link rel="canonical" href="https://cp-clock.chanduarepalli.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CP Clock: a desk clock with a 3D friend on top" />
+    <meta property="og:description" content="Free, open-source clock, timer and stopwatch with animated 3D characters. Windows, macOS and Linux." />
+    <meta property="og:url" content="https://cp-clock.chanduarepalli.com/" />
+    <meta property="og:image" content="https://cp-clock.chanduarepalli.com/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./favicon.png" />
     <link rel="stylesheet" href="./site.css" />
   </head>
@@ -32,7 +39,7 @@
             <a class="btn primary" data-download="auto" href="#download">Download</a>
             <a class="btn" data-repo-link href="#">View on GitHub</a>
           </div>
-          <p class="small">Try it right here: pick a character below the preview.</p>
+          <p class="small">Try it right here: pick a character under the preview.</p>
         </div>
 
         <div class="preview" aria-label="Live preview">
@@ -44,6 +51,7 @@
             <div class="clock-date" id="date"></div>
             <div class="clock-time" id="time"></div>
           </div>
+          <div class="picker" id="picker" role="tablist" aria-label="Choose a character"></div>
           <div class="moves">
             <button data-move="wave">Wave</button>
             <button data-move="dance">Celebrate</button>

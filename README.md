@@ -12,7 +12,7 @@ Built with [Tauri 2](https://tauri.app) and [Three.js](https://threejs.org) for 
   <img src="docs/screenshots/character-mechanical.jpg" width="200" alt="Mechanical Engineer · Workshop">
 </p>
 
-<p align="center"><b>Website:</b> <a href="https://cp-clock.netlify.app">cp-clock.netlify.app</a> · <b>Download:</b> <a href="https://github.com/ChanduArepalli/cp-clock/releases/latest">latest release</a></p>
+<p align="center"><b>Website:</b> <a href="https://cp-clock.chanduarepalli.com">cp-clock.chanduarepalli.com</a> · <b>Download:</b> <a href="https://github.com/ChanduArepalli/cp-clock/releases/latest">latest release</a></p>
 
 ## Features
 
@@ -36,6 +36,10 @@ Built with [Tauri 2](https://tauri.app) and [Three.js](https://threejs.org) for 
 | <img src="docs/screenshots/character-software.jpg" width="110"> | **Software Engineer · Desk** | Seated at a desk with a live code monitor. Types, debugs, sips coffee, talks to a rubber duck, stretches; deploys when the timer ends |
 | <img src="docs/screenshots/character-mechanical.jpg" width="110"> | **Mechanical Engineer · Workshop** | Coveralls and a working gear machine. Tightens bolts, inspects, turns the crank (the gears really turn); the machine runs with steam when the timer ends |
 | <img src="docs/screenshots/character-ai.jpg" width="110"> | **AI Assistant** | A friendly white robot with a glass visor face and glowing core. Thinks with orbiting data points, answers on a hologram panel, scans; celebrates when the timer ends |
+| <img src="docs/screenshots/character-christian.jpg" width="110"> | **Christian · Cross & Dove** | A wooden cross with gold edges on stone steps, church candles and drifting petals. A white dove with an olive branch hovers above and flies slow circles around the cross. No speech bubbles |
+| <img src="docs/screenshots/character-muslim.jpg" width="110"> | **Muslim · Crescent & Mosque** | A white mosque with a green dome and minarets on a base with a 786 plaque, a golden crescent and star kept upright and still above it, softly glowing lanterns, twinkling stars. No figures, no speech bubbles |
+| <img src="docs/screenshots/character-hindu.jpg" width="110"> | **Hindu · Om** | A golden Om inside a turning ring of beads above a lotus, with diyas, marigold and jasmine petals, and an aarti circling it. No speech bubbles |
+| <img src="docs/screenshots/character-buddhist.jpg" width="110"> | **Buddhist · Dharma Wheel** | A golden eight-spoked Dharma wheel on a lotus that turns slowly, incense smoke and falling Bodhi leaves; a full "turning of the wheel" with a soft glow. No speech bubbles |
 | <img src="docs/screenshots/character-venkatesha.jpg" width="110"> | **Om Namo Venkatesaya** | Sudarshana Chakra (spinning), Namam and Shankha on a lotus, with diyas and falling petals. An aarti circles it as part of the animation |
 | <img src="docs/screenshots/character-image.jpg" width="110"> | **My Image (PNG)** | Upload any PNG / JPG / WebP (transparent PNGs look best). The same picture shows on the front and back, joined by a solid edge in the picture's own colours, with a light sweep. Motion: Rotate, Sway or Still. The picture stays on your computer |
 
@@ -54,7 +58,7 @@ More characters are planned in [`MODELS-CHECKLIST.md`](MODELS-CHECKLIST.md).
 
 ## Download
 
-Installers are published on the [Releases](../../releases/latest) page and on the [website](https://cp-clock.netlify.app):
+Installers are published on the [Releases](../../releases/latest) page and on the [website](https://cp-clock.chanduarepalli.com):
 
 | System | File | Works on |
 |---|---|---|
@@ -95,8 +99,23 @@ You don't need a Windows PC or a Linux machine: GitHub builds all the installers
    git remote add origin https://github.com/ChanduArepalli/cp-clock.git
    git push -u origin main
    ```
-3. **Website (Netlify, one time)**: on [app.netlify.com](https://app.netlify.com) choose *Add new site → Import an existing project → GitHub* and pick `cp-clock`. Netlify reads `netlify.toml`, so just press **Deploy**. Then *Site configuration → Change site name* to `cp-clock` to get `https://cp-clock.netlify.app` (or add your own domain under *Domain management*). From then on every push to `main` updates the site automatically, and the download buttons always point at the newest release. (Prefer GitHub Pages? See the note at the top of `.github/workflows/pages.yml`.)
+3. **Website (Netlify, one time)**: on [app.netlify.com](https://app.netlify.com) choose *Add new site → Import an existing project → GitHub* and pick `cp-clock`. Netlify reads `netlify.toml`, so just press **Deploy**. From then on every push to `main` updates the site automatically, and the download buttons always point at the newest release. (Prefer GitHub Pages? See the note at the top of `.github/workflows/pages.yml`.)
+
+   **Own domain (`cp-clock.chanduarepalli.com`)**:
+   1. In Netlify: *Domain management → Add a domain* → enter `cp-clock.chanduarepalli.com` → confirm.
+   2. At your DNS provider for `chanduarepalli.com`, add one record:
+
+      | Type | Name / Host | Value / Target | TTL |
+      |---|---|---|---|
+      | `CNAME` | `cp-clock` | `<your-site-name>.netlify.app` | Auto / 3600 |
+
+      (Use the exact `…netlify.app` name Netlify shows for your site. If your DNS is behind Cloudflare, set the record to **DNS only** (grey cloud) so Netlify can issue the certificate.)
+   3. Back in Netlify, wait for the domain to show as verified, then under *HTTPS* press **Verify DNS configuration**. Netlify issues a free Let's Encrypt certificate automatically, usually within minutes. Make `cp-clock.chanduarepalli.com` the **primary domain**, and the `netlify.app` address will redirect to it.
 4. **Installers**: push a tag such as `git tag v0.1.0 && git push origin v0.1.0` (or run *Actions → Build installers → Run workflow*). About ten minutes later a **draft** release appears with the `.exe`, `.msi`, `.dmg`, `.AppImage`, `.deb` and `.rpm` files. Open it and press **Publish**; the website's download buttons then point straight at those files.
+
+## Website analytics (optional)
+
+To see how many people visit the website, from where, and which downloads they click: create a free Google Analytics 4 property at [analytics.google.com](https://analytics.google.com), copy its Measurement ID (`G-…`) into `GA_ID` in `site/config.js`, and push. With `GA_ID` empty, no analytics code is loaded. The site also sends `download_click` (with the platform) and `character_preview` events. If you expect visitors from the EU/UK, add a cookie-consent banner before turning it on.
 
 ## Project structure
 
@@ -108,7 +127,8 @@ src/engine/character.js      3D stage, lights, move system, model switching
 src/engine/icons.js          SVG icons for the speech bubbles
 src/characters/              one file per character
   dentist.js  doctor.js  clinic.js  deer.js  civil.js  software.js
-  mechanical.js  ai.js  venkatesha.js  image.js
+  mechanical.js  ai.js  christian.js  muslim.js  hindu.js  buddhist.js
+  venkatesha.js  image.js
   scenery.js                 shared petals and lamp flicker
 src-tauri/                   the desktop app: windows, tray, pop-up rules, settings sync
 site/                        the website (index.html, site.js, site.css, config.js)

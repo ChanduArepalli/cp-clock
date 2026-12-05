@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 export default defineConfig({
   root: resolve(__dirname, 'site'),
   base: './',
-  publicDir: false,
+  publicDir: resolve(__dirname, 'site/public'),
   server: { port: 5180, fs: { allow: [resolve(__dirname)] } },
   build: {
     outDir: resolve(__dirname, 'dist-site'),

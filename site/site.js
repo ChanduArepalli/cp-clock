@@ -1,6 +1,24 @@
 // CP Clock website: a live 3D preview using the app's own character engine.
 import { createCharacter } from '../src/engine/character.js';
-import { REPO } from './config.js';
+import { REPO, GA_ID } from './config.js';
+
+// Google Analytics (only when an ID is set in config.js)
+function track(name, params = {}) { window.gtag?.('event', name, params); }
+if (GA_ID) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', GA_ID);
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
+  document.head.appendChild(s);
+}
+// count download clicks (which system) and character previews
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-download]');
+  if (a) track('download_click', { platform: a.dataset.download || 'releases', file: a.title || '' });
+}, true);
 
 const CHARACTERS = [
   ['dentist', 'Dentist · Green Scrubs', 'Checks your teeth, brushes a giant tooth, does the floss dance.'],
@@ -11,6 +29,10 @@ const CHARACTERS = [
   ['software', 'Software Engineer · Desk', 'Codes, debugs, sips coffee and deploys when time is up.'],
   ['mechanical', 'Mechanical Engineer · Workshop', 'Turns real gears; the machine runs with steam at the end.'],
   ['ai', 'AI Assistant', 'Thinks with orbiting data, answers on a hologram, scans.'],
+  ['christian', 'Christian · Cross & Dove', 'A cross with candles and a white dove of peace circling above.'],
+  ['muslim', 'Muslim · Crescent & Mosque', 'A mosque with a golden crescent and star, glowing lanterns and 786.'],
+  ['hindu', 'Hindu · Om', 'A golden Om on a lotus with diyas, petals and an aarti.'],
+  ['buddhist', 'Buddhist · Dharma Wheel', 'A turning Dharma wheel with incense and falling Bodhi leaves.'],
   ['venkatesha', 'Om Namo Venkatesaya', 'Chakra, Namam and Shankha on a lotus, with an aarti.'],
   ['image', 'My Image (PNG)', 'Your own picture as a 3D piece. Try uploading one.'],
 ];
@@ -61,12 +83,33 @@ window.cpClock = stage;
 const grid = document.getElementById('chars');
 const upload = document.querySelector('.upload');
 let picture = '';
+const picker = document.getElementById('picker');
+let picked = false;
 function pick(id, { scroll = false } = {}) {
+  if (picked) track('character_preview', { character: id });
+  picked = true;
   stage.setModel(id, { image: picture, motion: 'rotate' });
   grid.querySelectorAll('.char').forEach((c) => c.classList.toggle('on', c.dataset.id === id));
+  picker.querySelectorAll('button').forEach((c) => {
+    const on = c.dataset.id === id;
+    c.classList.toggle('on', on);
+    c.setAttribute('aria-selected', on);
+    // bring the chosen chip into view inside the row only (never scroll the page)
+    if (on) picker.scrollTo({ left: c.offsetLeft - picker.offsetLeft - picker.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
+  });
   upload.hidden = id !== 'image';
   if (scroll) document.querySelector('.preview').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+// quick picker right under the preview: switch characters without scrolling the page
+CHARACTERS.forEach(([id, name]) => {
+  const c = document.createElement('button');
+  c.dataset.id = id;
+  c.setAttribute('role', 'tab');
+  c.textContent = name.split(' · ')[0].replace('Om Namo Venkatesaya', 'Venkatesaya').replace('My Image (PNG)', 'My Image').replace('Dental Clinic + Patient', 'Clinic');
+  c.title = name;
+  c.onclick = () => pick(id);
+  picker.appendChild(c);
+});
 CHARACTERS.forEach(([id, name, text]) => {
   const b = document.createElement('button');
   b.className = 'glass card char';

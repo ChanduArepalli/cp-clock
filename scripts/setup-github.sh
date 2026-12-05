@@ -39,6 +39,8 @@ Next steps:
      git push -u origin main
   3. Website: app.netlify.com -> Add new site -> Import from GitHub -> pick ${REPO#*/} -> Deploy
      (netlify.toml already has the settings; every push to main updates the site)
+     Then Domain management -> add cp-clock.chanduarepalli.com, and at your DNS add:
+       CNAME  cp-clock  ->  <your-site-name>.netlify.app   (README has the details)
   4. Release:   git tag v0.1.0 && git push origin v0.1.0
      When the build finishes, open Releases, check the draft and press Publish.
 NEXT

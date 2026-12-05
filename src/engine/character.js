@@ -19,10 +19,14 @@ import { buildCivilEngineer } from '../characters/civil.js';
 import { buildSoftwareEngineer } from '../characters/software.js';
 import { buildMechanicalEngineer } from '../characters/mechanical.js';
 import { buildAIAssistant } from '../characters/ai.js';
+import { buildChristian } from '../characters/christian.js';
+import { buildHindu } from '../characters/hindu.js';
+import { buildBuddhist } from '../characters/buddhist.js';
+import { buildMuslim } from '../characters/muslim.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ICONS } from './icons.js';
 
-export const MODELS = { dentist: buildDentist, doctor: buildDoctor, clinic: buildClinic, deer: buildDeerGarden, venkatesha: buildVenkatesha, image: buildImageModel, civil: buildCivilEngineer, software: buildSoftwareEngineer, mechanical: buildMechanicalEngineer, ai: buildAIAssistant,
+export const MODELS = { dentist: buildDentist, doctor: buildDoctor, clinic: buildClinic, deer: buildDeerGarden, venkatesha: buildVenkatesha, image: buildImageModel, civil: buildCivilEngineer, software: buildSoftwareEngineer, mechanical: buildMechanicalEngineer, ai: buildAIAssistant, christian: buildChristian, hindu: buildHindu, buddhist: buildBuddhist, muslim: buildMuslim,
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
