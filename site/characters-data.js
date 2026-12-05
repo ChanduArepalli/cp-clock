@@ -14,7 +14,7 @@ export const CHARACTERS = [
   ['ai', 'AI Assistant', 'Thinks with orbiting data, answers on a hologram, scans.', 'Work'],
   ['christian', 'Christian · Cross & Dove', 'A cross with candles and a white dove of peace circling above.', 'Faith'],
   ['muslim', 'Muslim · Crescent & Mosque', 'A mosque with a golden crescent and star, glowing lanterns and 786.', 'Faith'],
-  ['hindu', 'Hindu · Om', 'A golden Om on a lotus with diyas, petals and an aarti.', 'Faith'],
+  ['hindu', 'Hindu · Om', 'A big golden Om that floats, sways gently and glows.', 'Faith'],
   ['buddhist', 'Buddhist · Dharma Wheel', 'A turning Dharma wheel with incense and falling Bodhi leaves.', 'Faith'],
   ['venkatesha', 'Om Namo Venkatesaya', 'Chakra, Namam and Shankha on a lotus, with an aarti.', 'Faith'],
   ['christmas', 'Christmas Tree', 'A decorated tree with twinkling lights, presents, Santa, a snowman and snow.', 'Festivals'],

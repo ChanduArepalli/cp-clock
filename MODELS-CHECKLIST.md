@@ -16,7 +16,7 @@ Each one is a single file in `src/characters/` and shares the clock, the pop-up 
 - [x] **AI Assistant** (`ai.js`): white robot with a glass visor face; thinking data orbit, hologram answer panel, scan, celebrate
 - [x] **Christian · Cross & Dove** (`christian.js`): cross on stone steps, candles, white dove with olive branch hovering and circling; no bubbles
 - [x] **Muslim · Crescent & Mosque** (`muslim.js`): mosque, 786 plaque, crescent and star (upright, never rotated), lanterns, stars; no figures, no bubbles
-- [x] **Hindu · Om** (`hindu.js`): golden Om in a turning bead ring above a lotus, diyas, petals, aarti; no bubbles
+- [x] **Hindu · Om** (`hindu.js`): big golden Om on its own; gentle sway, warm glow, bow; no bubbles
 - [x] **Buddhist · Dharma Wheel** (`buddhist.js`): turning Dharmachakra on a lotus, incense smoke, Bodhi leaves; no bubbles
 - [x] **Om Namo Venkatesaya** (`venkatesha.js`): Sudarshana Chakra, Namam and Shankha on a lotus; diyas, falling petals, aarti circling as part of the animation; no bubbles
 - [x] **Christmas Tree** (`christmas.js`): tree, star, baubles, twinkling lights, presents, Santa (waves, "Ho ho ho"), snowman, snow
