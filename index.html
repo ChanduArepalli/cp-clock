@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CP Clock</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="main">
+    <div id="stage">
+      <div id="scene"></div>
+      <div id="bubble" aria-hidden="true"></div>
+    </div>
+
+    <div id="panel" data-tauri-drag-region>
+      <div class="window-buttons">
+        <button id="btn-min" title="Minimise">&#8211;</button>
+        <button id="btn-close" title="Hide to tray">&#215;</button>
+      </div>
+
+      <div class="toprow">
+        <div class="tabs" role="tablist">
+          <button data-mode="clock" class="active">Clock</button>
+          <button data-mode="timer">Timer</button>
+          <button data-mode="stopwatch">Stopwatch</button>
+        </div>
+        <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+
+      <div id="sub" data-tauri-drag-region></div>
+      <div id="display" class="digits" data-tauri-drag-region></div>
+      <div id="progress"><span></span></div>
+
+      <div id="presets">
+        <button data-min="1">1m</button>
+        <button data-min="5">5m</button>
+        <button data-min="10">10m</button>
+        <button data-min="25">25m</button>
+        <button data-adjust="-1" title="One minute less">&#8722;</button>
+        <button data-adjust="1" title="One minute more">+</button>
+      </div>
+
+      <div class="controls">
+        <button id="btn-start" class="primary">Start</button>
+        <button id="btn-reset">Reset</button>
+      </div>
+
+      <div id="settings">
+        <div class="set-title">Settings</div>
+        <div class="set-row">
+          <span>Character</span>
+          <select id="set-model">
+            <option value="dentist">Dentist · Green Scrubs</option>
+            <option value="doctor">Doctor · White Coat</option>
+            <option value="clinic">Dental Clinic + Patient</option>
+            <option value="deer">Baby Deer · Garden</option>
+            <option value="civil">Civil Engineer · Site</option>
+            <option value="software">Software Engineer · Desk</option>
+            <option value="mechanical">Mechanical Engineer · Workshop</option>
+            <option value="ai">AI Assistant</option>
+            <option value="venkatesha">Om Namo Venkatesaya</option>
+            <option value="image">My Image (PNG)</option>
+          </select>
+        </div>
+        <div class="set-row image-only">
+          <span>Image</span>
+          <button id="btn-upload" class="small-btn">Upload PNG…</button>
+          <input id="file-image" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
+        <div class="set-row image-only">
+          <span>Motion</span>
+          <div class="seg" id="set-motion">
+            <button data-v="rotate">Rotate</button>
+            <button data-v="sway">Sway</button>
+            <button data-v="still">Still</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Time</span>
+          <div class="seg" id="set-hour">
+            <button data-v="auto">Auto</button>
+            <button data-v="12">12 h</button>
+            <button data-v="24">24 h</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Pop-up</span>
+          <div class="seg" id="set-popup" title="Show the small floating clock when you switch to another window">
+            <button data-v="on">On</button>
+            <button data-v="off">Off</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Size</span>
+          <div class="seg" id="set-size">
+            <button data-v="0.8">Small</button>
+            <button data-v="1">Normal</button>
+            <button data-v="1.25">Large</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Seconds</span>
+          <div class="seg" id="set-seconds">
+            <button data-v="on">Show</button>
+            <button data-v="off">Hide</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>Date</span>
+          <select id="set-date">
+            <option value="long">Friday, 4 Dec</option>
+            <option value="medium">Fri, 4 Dec 2026</option>
+            <option value="dmy">04/12/2026</option>
+            <option value="mdy">12/04/2026</option>
+            <option value="iso">2026-12-04</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <span>Country</span>
+          <select id="set-tz"></select>
+        </div>
+        <button id="btn-done" class="done">Done</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

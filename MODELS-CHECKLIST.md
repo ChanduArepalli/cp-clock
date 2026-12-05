@@ -1,0 +1,33 @@
+# Character checklist
+
+Characters for CP Clock. Pick them in **Settings → Character**.
+Each one is a single file in `src/characters/` and shares the clock, the pop-up and the settings.
+
+## Done
+
+- [x] **Dentist · Green Scrubs** (`dentist.js`): mirror check, brushing a giant tooth, floss dance
+- [x] **Doctor · White Coat** (`doctor.js`): stethoscope, wiping the screen, dance
+- [x] **Dental Clinic + Patient** (`clinic.js`): patient with toothache in a dental chair; exam, drill, tooth pulled, cheer
+- [x] **Baby Deer · Garden** (`deer.js`): young male deer in a floating garden; walks, grazes, sniffs flowers, watches a butterfly, leaps; no bubbles
+- [x] **Civil Engineer · Site** (`civil.js`): hard hat and vest; survey instrument, blueprints, measuring tape, hat toss
+- [x] **Software Engineer · Desk** (`software.js`): seated at a desk with a live code monitor; types, debugs, coffee, rubber duck, deploy
+- [x] **Mechanical Engineer · Workshop** (`mechanical.js`): coveralls and a working gear machine; tightens, inspects, cranks, machine runs with steam
+- [x] **AI Assistant** (`ai.js`): white robot with a glass visor face; thinking data orbit, hologram answer panel, scan, celebrate
+- [x] **Om Namo Venkatesaya** (`venkatesha.js`): Sudarshana Chakra, Namam and Shankha on a lotus; diyas, falling petals, aarti circling as part of the animation; no bubbles
+- [x] **My Image (PNG)** (`image.js`): your own picture, the same on front and back, joined by a solid edge in the picture's colours; Rotate, Sway or Still
+
+## To build (from pictures)
+
+These will be made from pictures (PNG with a transparent background) turned into 3D pieces, shown on a lotus with diyas, falling petals and a banner. `image.js` already contains `buildImageShrine` for this.
+
+- [ ] **Lakshmi Devi**: with gold coins flowing from her hand
+- [ ] **Vishnu Murthy**
+- [ ] **Jesus**
+- [ ] **Bala Hanuman**: "జై శ్రీ రామ్ · Jai Sri Ram" banner
+- [ ] **Hanuman / Sri Ram with flag**: waving saffron flag; "Jai Sri Ram" banner
+- [ ] **Independence Day flags**: Indian tricolour flags waving, tricolour petals
+
+## Notes
+
+- Only use pictures you have the right to share (own artwork, commissioned art, or public-domain works).
+- Sacred figures are shown respectfully, with calm motion only and no speech bubbles.

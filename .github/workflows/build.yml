@@ -1,0 +1,85 @@
+# Builds CP Clock installers for every platform in the cloud.
+# Push a tag like v0.1.0 (or run it by hand from the Actions tab) and the
+# installers appear as a draft GitHub Release.
+#
+#   Windows  x64 (Intel/AMD) .... -setup.exe + .msi
+#   Windows  ARM64 (Snapdragon) . -setup.exe
+#   macOS    universal .......... one .dmg for Apple Silicon (M1-M4) and Intel Macs
+#   Linux    x64 ................ .AppImage, .deb, .rpm
+#   Linux    ARM64 .............. .AppImage, .deb, .rpm
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            platform: windows-latest
+            rust_targets: ""
+            args: ""
+          - name: Windows ARM64
+            platform: windows-latest
+            rust_targets: aarch64-pc-windows-msvc
+            args: "--target aarch64-pc-windows-msvc --bundles nsis"
+          - name: macOS universal (Apple Silicon + Intel)
+            platform: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: "--target universal-apple-darwin"
+          - name: Linux x64
+            platform: ubuntu-22.04
+            rust_targets: ""
+            args: ""
+          - name: Linux ARM64
+            platform: ubuntu-22.04-arm
+            rust_targets: ""
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux system libraries
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm xdg-utils
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          key: ${{ matrix.name }}
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NO_STRIP: ${{ startsWith(matrix.platform, 'ubuntu') && 'true' || '' }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
+          releaseName: "CP Clock ${{ github.ref_type == 'tag' && github.ref_name || github.run_number }}"
+          releaseBody: |
+            **Windows** (most PCs): `_x64-setup.exe` · Snapdragon / ARM laptops: `_arm64-setup.exe`
+            **Mac** (Apple Silicon and Intel): `_universal.dmg`
+            **Linux**: `.AppImage` (any distro), `.deb` (Ubuntu/Debian) or `.rpm` (Fedora/openSUSE). `amd64`/`x86_64` for most PCs, `aarch64`/`arm64` for ARM boards like Raspberry Pi 5.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

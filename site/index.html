@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CP Clock</title>
+    <meta name="description" content="A free, open-source desktop clock, timer and stopwatch with an animated 3D character on top. For Windows, macOS and Linux." />
+    <link rel="icon" href="./favicon.png" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top"><img src="./favicon.png" alt="" width="28" height="28" />CP Clock</a>
+      <nav>
+        <a href="#characters">Characters</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a class="gh" data-repo-link href="#">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Free &amp; open source · Windows · macOS · Linux</p>
+          <h1>A desk clock with a 3D friend on top</h1>
+          <p class="lead">
+            A clock, timer and stopwatch in a frosted-glass panel, with an animated character standing on top.
+            No window box, no frame: just the character and the clock floating over your desktop.
+          </p>
+          <div class="cta">
+            <a class="btn primary" data-download="auto" href="#download">Download</a>
+            <a class="btn" data-repo-link href="#">View on GitHub</a>
+          </div>
+          <p class="small">Try it right here: pick a character below the preview.</p>
+        </div>
+
+        <div class="preview" aria-label="Live preview">
+          <div class="stage">
+            <div id="scene"></div>
+            <div id="bubble" aria-hidden="true"></div>
+          </div>
+          <div class="glass clock" aria-live="off">
+            <div class="clock-date" id="date"></div>
+            <div class="clock-time" id="time"></div>
+          </div>
+          <div class="moves">
+            <button data-move="wave">Wave</button>
+            <button data-move="dance">Celebrate</button>
+            <label class="upload" hidden>Upload a PNG<input type="file" accept="image/png,image/jpeg,image/webp" hidden /></label>
+          </div>
+        </div>
+      </section>
+
+      <section id="characters" class="block">
+        <h2>Characters</h2>
+        <p class="section-lead">Each one moves on its own, waves when you switch tabs, and celebrates when the timer ends.</p>
+        <div class="grid chars" id="chars"></div>
+      </section>
+
+      <section id="features" class="block">
+        <h2>Features</h2>
+        <div class="grid features">
+          <div class="glass card"><h3>Clock, timer, stopwatch</h3><p>Rolling digit animations in a dark frosted-glass panel, with a soft chime when the timer ends.</p></div>
+          <div class="glass card"><h3>Teams-style pop-up</h3><p>A small widget appears only when you can't see the main clock, floats above every app and follows you to any screen.</p></div>
+          <div class="glass card"><h3>Your own picture</h3><p>Upload any PNG and it becomes a 3D piece, the same on front and back, set to rotate, sway or stay still.</p></div>
+          <div class="glass card"><h3>Settings</h3><p>12 h / 24 h clock, five date formats, and a country picker that shows the time anywhere in the world.</p></div>
+          <div class="glass card"><h3>Transparent window</h3><p>No box or frame. Your desktop shows through around the character and the clock.</p></div>
+          <div class="glass card"><h3>Open source</h3><p>MIT licensed. Add your own character in a single file and share it with everyone.</p></div>
+        </div>
+      </section>
+
+      <section id="download" class="block download">
+        <h2>Download</h2>
+        <div class="grid dl">
+          <div class="glass card dl-card">
+            <h3>Windows 10 / 11</h3>
+            <p>Most PCs (Intel / AMD)</p>
+            <a class="btn primary" data-download="win" href="#">Download .exe</a>
+            <a class="alt" data-download="winArm" href="#">ARM64 / Snapdragon laptops</a>
+          </div>
+          <div class="glass card dl-card">
+            <h3>macOS 12+</h3>
+            <p>One app for Apple Silicon (M1–M4) and Intel Macs</p>
+            <a class="btn primary" data-download="mac" href="#">Download .dmg</a>
+          </div>
+          <div class="glass card dl-card">
+            <h3>Linux</h3>
+            <p>AppImage runs on any distro</p>
+            <a class="btn primary" data-download="linux" href="#">Download AppImage</a>
+            <span class="alt-row">
+              <a class="alt" data-download="deb" href="#">.deb</a>
+              <a class="alt" data-download="rpm" href="#">.rpm</a>
+              <a class="alt" data-download="linuxArm" href="#">ARM64</a>
+            </span>
+          </div>
+        </div>
+        <p class="small" id="version"></p>
+        <p class="small">The installers are not code-signed yet. On Windows choose <em>More info → Run anyway</em>; on Mac right-click the app and choose <em>Open</em>; on Linux make the AppImage executable (<code>chmod +x</code>).</p>
+      </section>
+
+      <section class="block opensource">
+        <h2>Built in the open</h2>
+        <p class="section-lead">Tauri 2 + Three.js. Bug reports, ideas and new characters are welcome.</p>
+        <div class="cta center">
+          <a class="btn" data-repo-link href="#">Source code</a>
+          <a class="btn" data-repo-path="/blob/main/CONTRIBUTING.md" href="#">Add a character</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">CP Clock · MIT licence</footer>
+    <script type="module" src="./site.js"></script>
+  </body>
+</html>

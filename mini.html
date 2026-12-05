@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CP Clock mini</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="mini">
+    <div id="stage" data-tauri-drag-region>
+      <div id="scene"></div>
+      <div id="bubble" aria-hidden="true"></div>
+    </div>
+
+    <div id="panel" data-tauri-drag-region title="Click: start or pause · Double-click: open">
+      <div id="sub" data-tauri-drag-region></div>
+      <div id="display" class="digits"></div>
+      <div id="progress"><span></span></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

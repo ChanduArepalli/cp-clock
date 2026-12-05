@@ -1,0 +1,13 @@
+# Netlify: connect this repo once and the website (site/) rebuilds by itself
+# on every push to main. Nothing else to configure.
+[build]
+  command = "npm run build:site"
+  publish = "dist-site"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
