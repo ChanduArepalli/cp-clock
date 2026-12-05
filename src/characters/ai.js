@@ -73,30 +73,39 @@ function makePanel() {
 
 export function buildAIAssistant() {
   const root = new THREE.Group();
-  // small glowing floor disc
+  // small glowing charging pad on the floor
   root.add(mesh(new THREE.CylinderGeometry(0.5, 0.54, 0.03, 48), M.base, { y: 0.015 }));
-  root.add(mesh(new THREE.TorusGeometry(0.5, 0.008, 8, 64), M.ring, { y: 0.032, rx: Math.PI / 2 }));
+  const padRing = mesh(new THREE.TorusGeometry(0.5, 0.008, 8, 64), M.ring, { y: 0.032, rx: Math.PI / 2 });
+  root.add(padRing);
+  const padGlow = mesh(new THREE.RingGeometry(0.08, 0.3, 48), M.beam.clone(), { y: 0.033, rx: -Math.PI / 2 });
+  root.add(padGlow);
 
   const person = new THREE.Group();
   root.add(person);
   const body = pivot(person, 0, 0.7, 0);
   const j = { body };
 
-  // legs: white shells with dark joints, rounded feet
-  for (const [side, s] of [['L', 1], ['R', -1]]) {
-    const hip = pivot(body, 0.1 * s, 0, 0);
-    hip.add(mesh(new THREE.SphereGeometry(0.075, 18, 14), M.joint));
-    hip.add(mesh(new THREE.CapsuleGeometry(0.075, 0.17, 8, 18), M.shell, { y: -0.17 }));
-    const knee = pivot(hip, 0, -0.33, 0);
-    knee.add(mesh(new THREE.SphereGeometry(0.06, 16, 12), M.joint));
-    knee.add(mesh(new THREE.CapsuleGeometry(0.066, 0.16, 8, 18), M.shell, { y: -0.15 }));
-    knee.add(mesh(new THREE.TorusGeometry(0.066, 0.008, 6, 24), M.accent, { y: -0.08, rx: Math.PI / 2 }));
-    const foot = pivot(knee, 0, -0.31, 0);
-    foot.add(mesh(new THREE.SphereGeometry(0.085, 20, 14), M.shell, { z: 0.04, sy: 0.55, sz: 1.35 }));
-    foot.add(mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.012, 20), M.joint, { y: -0.04, z: 0.04, sz: 1.35 }));
-    j['hip' + side] = hip;
-    j['knee' + side] = knee;
+  // no legs: the body tapers into a rounded tail with a glowing hover jet,
+  // floating above a charging pad
+  const tailPts = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;                                   // 0 at the waist, 1 at the tip
+    const r = 0.175 * Math.pow(Math.cos(t * Math.PI / 2), 0.75) + 0.035 * t;
+    tailPts.push(new THREE.Vector2(Math.max(r, 0.035), -t * 0.36));
   }
+  tailPts.reverse();
+  body.add(mesh(new THREE.LatheGeometry(tailPts, 40), M.shell));
+  body.add(mesh(new THREE.TorusGeometry(0.15, 0.01, 8, 40), M.accent, { y: -0.12, rx: Math.PI / 2 }));
+  body.add(mesh(new THREE.TorusGeometry(0.1, 0.009, 8, 32), M.joint, { y: -0.25, rx: Math.PI / 2 }));
+  body.add(mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.03, 24), M.joint, { y: -0.37 }));
+  const jet = new THREE.Group();
+  jet.position.y = -0.385;
+  body.add(jet);
+  jet.add(mesh(new THREE.CircleGeometry(0.034, 24), M.core, { rx: Math.PI / 2 }));
+  const flame = mesh(new THREE.ConeGeometry(0.05, 0.22, 24, 1, true), M.beam.clone(), { y: -0.11, rx: Math.PI });
+  jet.add(flame);
+  j.jet = jet;
+  j.flame = flame;
   // pelvis + torso with a glowing core
   body.add(mesh(new THREE.SphereGeometry(0.19, 28, 18), M.shellShade, { y: 0.0, sy: 0.55, sx: 1.12 }));
   const torso = pivot(body, 0, 0.04, 0);
@@ -210,6 +219,13 @@ export function buildAIAssistant() {
   j.speed = 1;
   j.panelT = 0;
   j.tick = (time) => {
+    // hover: the whole robot floats gently up and down; the jet and pad glow pulse with it
+    const hover = Math.sin(time * 1.6);
+    person.position.y = 0.02 + hover * 0.03;
+    flame.scale.set(1, 0.85 + Math.sin(time * 18) * 0.1 - hover * 0.1, 1);
+    flame.material.opacity = 0.35 + Math.sin(time * 14) * 0.08;
+    padGlow.material.opacity = 0.18 - hover * 0.06;
+    padGlow.scale.setScalar(1 - hover * 0.08);
     core.material.emissiveIntensity = 1.6 + Math.sin(time * 2.4) * 0.6;
     halo.rotation.y = time * 0.8 * j.speed;
     halo.position.y = 0.3 + Math.sin(time * 1.6) * 0.01;
@@ -230,7 +246,31 @@ export function buildAIAssistant() {
 }
 
 // ---------------- moves ----------------
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 export const AI_ACTIONS = {
+  // glides sideways, leaning into the move
+  walk: {
+    duration: (ctx, s) => {
+      let to;
+      do { to = (Math.random() * 2 - 1) * s.range; } while (Math.abs(to - s.x) < s.range * 0.5);
+      ctx.from = s.x;
+      ctx.to = to;
+      ctx.glide = Math.abs(to - s.x) / 0.28;
+      return ctx.glide + 1.2;
+    },
+    pose: (t, ctx, s) => {
+      const p = Math.min(1, Math.max(0, (t - 0.35) / ctx.glide));
+      s.x = ctx.from + (ctx.to - ctx.from) * ease(p);
+      const dir = Math.sign(ctx.to - ctx.from);
+      const k = Math.sin(p * Math.PI);                 // 0 at the ends, 1 mid-glide
+      return {
+        'root.ry': dir * 0.5 * k,
+        'body.rz': -dir * 0.12 * k, 'body.rx': 0.1 * k,
+        'shL.x': 0.35 * k, 'shR.x': 0.35 * k, 'shL.z': 0.3, 'shR.z': -0.3,
+        'neck.ry': -dir * 0.3 * k,
+      };
+    },
+  },
   // processing: hand to chin, loading dots, data orbiting its head
   process: {
     bubble: { icon: 'think', text: 'Thinking…' },
