@@ -348,7 +348,7 @@ body.mini #resize-grip { display: none; }
 
 /* pop-up widget buttons: play/pause, reset, open */
 .mini-ctrl { display: none; }
-body.mini .mini-ctrl { display: flex; justify-content: center; gap: 8px; margin: 2px 0 0; }
+body.mini .mini-ctrl { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 2px 0 0; }
 body.mini .mc {
   width: 30px; height: 30px; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer;
   color: #f1f5f9; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
@@ -367,15 +367,17 @@ body.mini.mode-clock .mini-ctrl { display: none; }   /* clock mode: no empty but
 body.mini #panel { position: relative; }
 body.mini #mini-open {
   position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; z-index: 3;
-  background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); opacity: 0.75;
+  background: transparent; border-color: transparent; opacity: 0.7;   /* just the icon until you hover */
 }
-body.mini #mini-open:hover { opacity: 1; background: rgba(255, 255, 255, 0.2); }
+body.mini #mini-open:hover { opacity: 1; background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.18); }
 body.mini #mini-open svg { width: 12px; height: 12px; }
 
 /* main window Start/Pause and Reset with icons (like the pop-up) */
-.controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.controls button svg { width: 15px; height: 15px; fill: currentColor; flex: none; pointer-events: none; }
+.controls { align-items: center; }
+.controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; line-height: 1; }
+.controls button svg { width: 14px; height: 14px; fill: currentColor; flex: none; pointer-events: none; display: block; }
 .controls button .lbl { pointer-events: none; }
 #btn-start .i-pause { display: none; }
+.mc svg, .os svg { display: block; }
 body.running #btn-start .i-pause { display: block; }
 body.running #btn-start .i-play { display: none; }

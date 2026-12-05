@@ -86,7 +86,7 @@ function buildRing() {
 export function buildHindu() {
   const root = new THREE.Group();
   const emblem = new THREE.Group();
-  emblem.position.y = 0.78;
+  emblem.position.y = 0.62;
   root.add(emblem);
   // a soft rising-sun glow behind the Om that slowly brightens and fades
   const sunCanvas = document.createElement('canvas');
@@ -99,7 +99,7 @@ export function buildHindu() {
   sg.addColorStop(1, 'rgba(255,120,30,0)');
   sx.fillStyle = sg;
   sx.fillRect(0, 0, 512, 512);
-  const sun = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sunCanvas), transparent: true, depthWrite: false }));
+  const sun = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sunCanvas), transparent: true, depthWrite: false }));
   sun.position.z = -0.25;
   emblem.add(sun);
   // soft sun rays, turning very slowly
@@ -115,11 +115,11 @@ export function buildHindu() {
     rx.fillStyle = g;
     rx.beginPath(); rx.moveTo(-10, 0); rx.lineTo(0, -256); rx.lineTo(10, 0); rx.closePath(); rx.fill();
   }
-  const rays = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rayCanvas), transparent: true, depthWrite: false }));
+  const rays = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rayCanvas), transparent: true, depthWrite: false }));
   rays.position.z = -0.27;
   emblem.add(rays);
 
-  const om = buildGlyph('ॐ', 1.35, 0.16, { layers: 64 });
+  const om = buildGlyph('ॐ', 1.15, 0.15, { layers: 64 });
   emblem.add(om);
   const faces = om.children.slice(0, 2).map((m) => m.material);
 
@@ -132,9 +132,9 @@ export function buildHindu() {
   j.autoMoves = ['idle', 'glow', 'idle', 'bow'];
   j.danceMove = 'glow';
   j.walkRange = 0;
-  j.view = { pos: [0, 0.9, 3.6], look: [0, 0.74, 0], compactPos: [0, 0.9, 3.3], compactLook: [0, 0.76, 0] };
+  j.view = { pos: [0, 0.85, 3.6], look: [0, 0.78, 0], compactPos: [0, 0.85, 3.4], compactLook: [0, 0.74, 0] };
   j.shadow = { x: 0, sx: 0.9, sy: 0.35 };
-  j.rest = { 'emblem.py': 0.78, 'emblem.ry': 0, 'emblem.rx': 0 };
+  j.rest = { 'emblem.py': 0.62, 'emblem.ry': 0, 'emblem.rx': 0 };
   j.actions = HINDU_ACTIONS;
   j.glow = 0;
   j.tick = (time) => {
@@ -153,19 +153,19 @@ export const HINDU_ACTIONS = {
   idle: {
     duration: () => 7,
     fx: (t, doc) => { doc.glow = 0; },
-    pose: (t) => ({ 'emblem.py': 0.78 + Math.sin(t * 1.1) * 0.02, 'emblem.ry': Math.sin(t * 0.5) * 0.28 }),
+    pose: (t) => ({ 'emblem.py': 0.62 + Math.sin(t * 1.1) * 0.02, 'emblem.ry': Math.sin(t * 0.5) * 0.28 }),
   },
   // the Om glows warmly and softly brightens, then settles
   glow: {
     duration: () => 6,
     fx: (t, doc) => { doc.glow = Math.sin(Math.min(1, t / 6) * Math.PI); },
-    pose: (t) => ({ 'emblem.py': 0.78 + Math.sin(Math.min(1, t / 6) * Math.PI) * 0.04, 'emblem.ry': Math.sin(t * 0.6) * 0.15 }),
+    pose: (t) => ({ 'emblem.py': 0.62 + Math.sin(Math.min(1, t / 6) * Math.PI) * 0.04, 'emblem.ry': Math.sin(t * 0.6) * 0.15 }),
   },
   // on tab switch and now and then: a gentle bow forward
   bow: {
     duration: () => 2.6,
     fx: (t, doc) => { doc.glow = 0.3; },
-    pose: (t) => ({ 'emblem.py': 0.78, 'emblem.rx': Math.sin(Math.min(t, 1.6) / 1.6 * Math.PI) * 0.2 }),
+    pose: (t) => ({ 'emblem.py': 0.62, 'emblem.rx': Math.sin(Math.min(t, 1.6) / 1.6 * Math.PI) * 0.2 }),
   },
 };
 HINDU_ACTIONS.wave = HINDU_ACTIONS.bow;
